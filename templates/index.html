@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#3f3fbc"> <link rel="icon" sizes="192x192" href="/static/icon.png">
+    <title>FinanzApp | Dashboard Profesional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .bg-unefa { background: #3f3fbc; }
+        @media print { .no-print { display: none !important; } }
+        /* Estilo Calculadora */
+        #calc-modal { transition: all 0.3s ease; }
+    </style>
+</head>
+<body>
+    <nav class="bg-unefa p-4 text-white shadow-lg flex justify-between items-center sticky top-0 z-50 no-print">
+        <h1 class="text-xl font-extrabold italic">FinanzApp 🚀</h1>
+        <div class="flex gap-4 items-center">
+            <div class="hidden md:flex gap-2">
+                <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 text-[11px]">
+                    <i class="fas fa-sun text-yellow-300"></i> <span id="clima-txt">Maracaibo: 32°C</span>
+                </div>
+                <div class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20 text-[11px]">
+                    <span class="text-green-300 font-bold">BCV:</span> <span id="dolar-txt">Cargando...</span>
+                </div>
+            </div>
+            <button onclick="window.print()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-xl text-[11px] font-black flex items-center gap-2 transition-all">
+                <i class="fas fa-file-pdf"></i> GENERAR REPORTE
+            </button>
+            <div class="relative" id="userMenuContainer">
+                <button onclick="toggleUserMenu()" class="flex items-center gap-2 bg-white/10 p-1 pr-3 rounded-full border border-white/20">
+                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center font-bold border-2 border-white/50 text-xs">
+                        {{ usuario.nombre[0].upper() }}
+                    </div>
+                    <span class="text-xs font-bold">{{ usuario.nombre }}</span>
+                </button>
+                <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden text-slate-700">
+                    <a href="/logout" class="flex items-center gap-3 p-4 text-red-500 hover:bg-red-50 text-xs font-bold border-t transition-all">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6 md:p-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border-l-[12px] border-green-500">
+                <h2 class="text-slate-400 text-[10px] font-black uppercase mb-2">Saldo USD</h2>
+                <span class="text-5xl font-black text-slate-800">$ {{ "%.2f"|format(total_usd) }}</span>
+                <button onclick="alert('Desglose de USD: Total ingresos - gastos')" class="text-blue-600 text-[10px] font-bold mt-4 block hover:underline">Ver detalles →</button>
+            </div>
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border-l-[12px] border-blue-500">
+                <h2 class="text-slate-400 text-[10px] font-black uppercase mb-2">Saldo VES</h2>
+                <span class="text-5xl font-black text-slate-800">Bs. {{ "%.2f"|format(total_ves) }}</span>
+                <button onclick="alert('Desglose de VES: Total ingresos - gastos')" class="text-blue-600 text-[10px] font-bold mt-4 block hover:underline">Ver detalles →</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-4 no-print">
+                <div class="bg-white p-8 rounded-[3rem] shadow-2xl border border-slate-100 relative">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-black text-slate-700 italic">Nuevo Registro</h3>
+                        <button onclick="toggleCalc()" class="text-blue-600 hover:scale-110 transition-transform">
+                            <i class="fas fa-calculator text-xl"></i>
+                        </button>
+                    </div>
+                    <form action="/registrar_ui" method="post" class="space-y-4">
+                        <input type="text" name="monto" id="montoInput" placeholder="0.00" class="w-full p-4 bg-slate-50 border-2 border-slate-50 rounded-2xl font-black text-xl outline-none focus:border-blue-500" required>
+                        <select name="moneda" class="w-full p-4 bg-slate-50 border-2 border-slate-50 rounded-2xl font-bold text-slate-600">
+                            <option value="USD">Dólares (USD)</option>
+                            <option value="VES">Bolívares (VES)</option>
+                        </select>
+                        <input type="text" name="lugar" placeholder="Lugar (Farmatodo, Sambil...)" class="w-full p-4 bg-slate-50 border-2 border-slate-50 rounded-2xl font-bold outline-none" required>
+                        <input type="text" name="descripcion" placeholder="Descripción" class="w-full p-4 bg-slate-50 border-2 border-slate-50 rounded-2xl font-bold outline-none" required>
+                        <button type="submit" class="w-full bg-unefa text-white font-black py-5 rounded-2xl hover:scale-105 transition-all shadow-xl">GUARDAR GASTO <i class="fas fa-magic"></i></button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div class="bg-white rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-8 bg-slate-50/50 flex justify-between items-center border-b">
+                        <h3 class="font-black text-slate-700 italic">Historial Reciente</h3>
+                        <span class="bg-green-100 text-green-600 text-[10px] font-black px-3 py-1 rounded-full uppercase">Sincronizado</span>
+                    </div>
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400 border-b">
+                            <tr><th class="p-6">Lugar</th><th class="p-6">Categoría</th><th class="p-6 text-right">Monto</th><th class="p-6 no-print"></th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-50">
+                            {% for t in transacciones %}
+                            <tr class="hover:bg-slate-50 transition-all">
+                                <td class="p-6">
+                                    <p class="font-bold text-slate-800">{{ t.lugar }}</p>
+                                    <p class="text-[10px] text-slate-400">{{ t.descripcion }}</p>
+                                </td>
+                                <td class="p-6"><span class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-xl text-[9px] font-black uppercase">{{ t.categoria }}</span></td>
+                                <td class="p-6 text-right font-black {{ 'text-green-600' if t.moneda == 'USD' else 'text-blue-600' }}">
+                                    {{ t.moneda }} {{ "%.2f"|format(t.monto) }}
+                                </td>
+                                <td class="p-6 text-center no-print">
+                                    <form action="/borrar/{{ t.id }}" method="post">
+                                        <button class="text-slate-200 hover:text-red-500 transition-colors"><i class="fas fa-trash-alt"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="calc-modal" class="hidden fixed bottom-10 left-10 w-64 bg-slate-800 text-white p-4 rounded-3xl shadow-2xl z-[100] no-print">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-[10px] font-black uppercase">Calculadora UNEFA</span>
+            <button onclick="toggleCalc()"><i class="fas fa-times"></i></button>
+        </div>
+        <input type="text" id="calc-display" class="w-full bg-slate-700 p-3 rounded-xl mb-4 text-right font-black text-xl outline-none" readonly>
+        <div class="grid grid-cols-4 gap-2">
+            <button onclick="addCalc('7')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">7</button>
+            <button onclick="addCalc('8')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">8</button>
+            <button onclick="addCalc('9')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">9</button>
+            <button onclick="addCalc('/')" class="p-2 bg-blue-600 rounded-lg font-bold">/</button>
+            <button onclick="addCalc('4')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">4</button>
+            <button onclick="addCalc('5')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">5</button>
+            <button onclick="addCalc('6')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">6</button>
+            <button onclick="addCalc('*')" class="p-2 bg-blue-600 rounded-lg font-bold">*</button>
+            <button onclick="addCalc('1')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">1</button>
+            <button onclick="addCalc('2')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">2</button>
+            <button onclick="addCalc('3')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">3</button>
+            <button onclick="addCalc('-')" class="p-2 bg-blue-600 rounded-lg font-bold">-</button>
+            <button onclick="clearCalc()" class="p-2 bg-red-500 rounded-lg font-bold text-xs">C</button>
+            <button onclick="addCalc('0')" class="p-2 bg-slate-600 rounded-lg hover:bg-blue-500 font-bold">0</button>
+            <button onclick="solveCalc()" class="p-2 bg-green-500 rounded-lg font-bold">=</button>
+            <button onclick="addCalc('+')" class="p-2 bg-blue-600 rounded-lg font-bold">+</button>
+        </div>
+    </div>
+
+    <script>
+        // MENU
+        function toggleUserMenu() { document.getElementById('userMenu').classList.toggle('hidden'); }
+        window.onclick = (e) => { if (!document.getElementById('userMenuContainer').contains(e.target)) document.getElementById('userMenu').classList.add('hidden'); }
+
+        // CALCULADORA LOGIC
+        function toggleCalc() { document.getElementById('calc-modal').classList.toggle('hidden'); }
+        function addCalc(val) { document.getElementById('calc-display').value += val; }
+        function clearCalc() { document.getElementById('calc-display').value = ''; }
+        function solveCalc() {
+            try { document.getElementById('calc-display').value = eval(document.getElementById('calc-display').value); }
+            catch { document.getElementById('calc-display').value = 'Error'; }
+        }
+
+        // PRECIO DEL DOLAR TIEMPO REAL
+        async function fetchDolar() {
+            try {
+                // API Gratuita para dolar en Venezuela
+                const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+                const data = await res.json();
+                document.getElementById('dolar-txt').innerText = `Bs. ${parseFloat(data.promedio).toFixed(2)}`;
+            } catch (e) {
+                document.getElementById('dolar-txt').innerText = "Bs. 36.45"; // Fallback
+            }
+        }
+
+        window.onload = () => {
+            fetchDolar();
+            // Refrescar dolar cada 5 minutos
+            setInterval(fetchDolar, 300000);
+        };
+    </script>
+</body>
+</html>

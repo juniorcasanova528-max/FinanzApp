@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#3f3fbc"> <link rel="icon" sizes="192x192" href="/static/icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>FinanzApp | {{ 'Registro' if modo_registro else 'Login' }}</title>
+</head>
+<body class="bg-slate-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-10 rounded-[2.5rem] shadow-2xl w-full max-w-md border border-slate-200">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black text-[#3f3fbc]">FinanzApp 🚀</h1>
+            <p class="text-slate-400 text-xs font-bold uppercase mt-2 tracking-widest">
+                {{ 'Únete a la nueva era' if modo_registro else 'Bienvenido de nuevo' }}
+            </p>
+        </div>
+
+        {% if error %}
+        <div class="mb-6 flex items-center gap-3 bg-red-50 border border-red-200 p-4 rounded-2xl text-red-600 animate-bounce">
+            <i class="fas fa-exclamation-circle"></i>
+            <p class="text-[11px] font-black uppercase tracking-tight">{{ error }}</p>
+        </div>
+        {% endif %}
+
+        <form action="{{ '/registrar_usuario' if modo_registro else '/login' }}" method="post" class="space-y-6">
+            <div>
+                <label class="text-[10px] font-black uppercase text-slate-400 ml-2">Usuario</label>
+                <input type="text" 
+                       name="nombre" 
+                       placeholder="Ej: Junior24"
+                       {% if modo_registro %} pattern="^[a-zA-Z0-9 ]*$" title="Solo letras y números" {% endif %}
+                       class="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl outline-none focus:border-blue-500 font-bold" 
+                       required>
+            </div>
+            
+            <div class="relative">
+                <label class="text-[10px] font-black uppercase text-slate-400 ml-2">Contraseña</label>
+                <div class="relative">
+                    <input type="password" 
+                           id="passwordInput"
+                           name="password" 
+                           placeholder="••••••••"
+                           {% if modo_registro %} minlength="8" title="Mínimo 8 caracteres" {% endif %}
+                           class="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl outline-none focus:border-blue-500 font-bold pr-12" 
+                           required>
+                    <button type="button" 
+                            onclick="togglePassword()" 
+                            class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#3f3fbc] transition-colors">
+                        <i id="toggleIcon" class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-[#3f3fbc] text-white font-black py-5 rounded-2xl hover:bg-blue-800 shadow-lg transition-all active:scale-95">
+                {{ 'CREAR MI CUENTA ✨' if modo_registro else 'INGRESAR AHORA 🔓' }}
+            </button>
+        </form>
+
+        <div class="mt-8 text-center">
+            <a href="{{ '/login' if modo_registro else '/registro' }}" class="text-blue-600 font-black text-xs hover:underline uppercase tracking-tighter">
+                {{ '¿Ya tienes cuenta? Inicia sesión' if modo_registro else '¿No tienes cuenta? Regístrate aquí' }}
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('toggleIcon');
+            
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>
